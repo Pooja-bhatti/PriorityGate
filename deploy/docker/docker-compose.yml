@@ -1,0 +1,53 @@
+# docker-compose.yml — Local development and staging environment for ATS.
+#
+# Usage:
+#   docker-compose up -d          # Start ATS + Redis
+#   docker-compose up --scale ats=3  # 3-node cluster (tests Pub/Sub sync)
+#   docker-compose down           # Tear down
+#
+# The ATS instances share a Redis broker for policy sync via Pub/Sub.
+
+version: '3.8'
+
+services:
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    command: redis-server --appendonly yes --maxmemory 128mb --maxmemory-policy allkeys-lru
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+    restart: unless-stopped
+
+  ats:
+    build:
+      context: ../../
+      dockerfile: deploy/docker/Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - ATS_PORT=3000
+      - REDIS_URL=redis://redis:6379
+      - ATS_ADMIN_API_KEY=${ATS_ADMIN_API_KEY:-change-me-in-production}
+      - ATS_LOG_LEVEL=info
+      - ATS_SHED_THRESHOLD=0.3
+      - ATS_DEGRADED_LATENCY=100
+      - ATS_CRITICAL_LATENCY=200
+      - ATS_SLOPE_THRESHOLD=15
+      - ATS_HYSTERESIS_COOLDOWN=5000
+      - ATS_ALPHA=0.1
+      - ATS_AUDIT_BANDWIDTH_LIMIT=10
+      - ATS_RETRY_AFTER=5
+    depends_on:
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  redis-data:

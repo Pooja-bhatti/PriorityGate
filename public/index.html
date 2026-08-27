@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="PriorityGate — An intelligent API middleware that prevents server crashes by dynamically scoring and shedding low-priority traffic in real-time.">
+  <title>PriorityGate — Intelligent Load Shedding</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo">
+        <span class="logo-icon">⬢</span>
+        PriorityGate
+      </div>
+    </header>
+
+    <!-- ═══ Hero ═══ -->
+    <section class="hero">
+      <h1>PriorityGate</h1>
+      <p class="hero-tagline">An intelligent API middleware that prevents server crashes by dynamically scoring and shedding low-priority traffic in real-time.</p>
+      <div class="hero-actions">
+        <a href="/dashboard" class="btn btn-primary">🚀 Launch Dashboard</a>
+        <a href="#how-it-works" class="btn btn-ghost">↓ How It Works</a>
+      </div>
+    </section>
+
+    <!-- ═══ Problem vs Solution ═══ -->
+    <section class="context-section">
+      <div class="context-box context-problem">
+        <div class="context-icon">💥</div>
+        <h3>The Problem</h3>
+        <p>Modern APIs fail under extreme load — and they fail for <strong>everyone equally</strong>. A Premium user's critical payment request gets dropped just as easily as a bot's polling request. Traditional rate limiters are blind to priority.</p>
+      </div>
+      <div class="context-box context-solution">
+        <div class="context-icon">🛡️</div>
+        <h3>PriorityGate Solution</h3>
+        <p>PriorityGate scores every incoming request in real-time based on <strong>User Tier</strong>, <strong>Endpoint Cost</strong>, and <strong>Task Criticality</strong>. When the server is under stress, it surgically sheds only low-priority traffic — keeping your most critical transactions alive.</p>
+      </div>
+    </section>
+
+    <!-- ═══ How It Works ═══ -->
+    <section class="how-it-works" id="how-it-works">
+      <h2 class="section-title">How It Works</h2>
+      <p class="section-subtitle">PriorityGate sits as Express middleware between the client and your API. Every request passes through a 4-step pipeline:</p>
+
+      <div class="pipeline">
+        <div class="pipeline-step">
+          <div class="step-number">01</div>
+          <h4>Health Monitor</h4>
+          <p>Continuously samples <strong>p99 latency</strong> and <strong>event loop lag</strong> to determine system state: <span class="tag tag-green">HEALTHY</span> <span class="tag tag-yellow">DEGRADED</span> or <span class="tag tag-red">CRITICAL</span>.</p>
+        </div>
+        <div class="pipeline-arrow">→</div>
+        <div class="pipeline-step">
+          <div class="step-number">02</div>
+          <h4>Scoring Engine</h4>
+          <p>Decodes the JWT token, looks up the user's tier (Premium, Standard, Guest), the endpoint cost, and task criticality. Outputs a <strong>priority score from 0.0 to 1.0</strong>.</p>
+        </div>
+        <div class="pipeline-arrow">→</div>
+        <div class="pipeline-step">
+          <div class="step-number">03</div>
+          <h4>Admission Controller</h4>
+          <p>Compares the score against the current shed threshold. If <code>score &lt; threshold</code>, the request is <strong>rejected with HTTP 429</strong>. If above, it passes through.</p>
+        </div>
+        <div class="pipeline-arrow">→</div>
+        <div class="pipeline-step">
+          <div class="step-number">04</div>
+          <h4>Autopilot</h4>
+          <p>A self-healing loop that <strong>automatically raises</strong> the threshold during spikes and <strong>slowly decays</strong> it back to baseline during recovery. No manual intervention needed.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ Key Features ═══ -->
+    <section class="features">
+      <h2 class="section-title">Key Capabilities</h2>
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon">📡</div>
+          <div class="feature-title">Real-Time Telemetry</div>
+          <p>Sub-millisecond latency monitoring via event loop profiling. The system detects degradation before clients notice it.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🧮</div>
+          <div class="feature-title">Dynamic Scoring</div>
+          <p>JWT-aware priority scoring. A Premium user on /transactions scores 1.0. A Guest on /background-sync scores 0.1. The math decides who survives.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🔄</div>
+          <div class="feature-title">Autopilot Recovery</div>
+          <p>Hysteresis-based self-healing. During an attack, the threshold ramps up aggressively. After recovery, it decays slowly to prevent oscillation.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🎯</div>
+          <div class="feature-title">Per-Endpoint Cost</div>
+          <p>Expensive endpoints like /query (database-heavy) are scored differently from lightweight ones like /telemetry. Cost-aware shedding.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🤖</div>
+          <div class="feature-title">Audit Bandwidth</div>
+          <p>Unauthenticated traffic (bots, scrapers) is rate-limited via a separate audit lane with a configurable bandwidth cap.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">📊</div>
+          <div class="feature-title">Live Dashboard</div>
+          <p>A real-time admin panel with latency charts, admission decisions, traffic simulator, and a custom scenario builder.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ Tech Stack ═══ -->
+    <section class="tech-stack">
+      <h2 class="section-title">Built With</h2>
+      <div class="tech-grid">
+        <div class="tech-item">Node.js</div>
+        <div class="tech-item">Express</div>
+        <div class="tech-item">JWT</div>
+        <div class="tech-item">Redis Pub/Sub</div>
+        <div class="tech-item">Canvas Charts</div>
+        <div class="tech-item">SSE Streaming</div>
+        <div class="tech-item">Jest (201 Tests)</div>
+      </div>
+    </section>
+
+    <!-- ═══ Footer CTA ═══ -->
+    <section class="footer-cta">
+      <a href="/dashboard" class="btn btn-primary btn-lg">🚀 Launch the Live Dashboard</a>
+    </section>
+  </div>
+</body>
+</html>

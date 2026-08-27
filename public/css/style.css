@@ -1,0 +1,340 @@
+/* ═══════════════════════════════════════════════════════════════
+   PriorityGate Landing Page — Cyber / Dark Glass Theme
+   ═══════════════════════════════════════════════════════════════ */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+
+:root {
+  --bg-primary: #0F1219;
+  --bg-card: rgba(30, 37, 48, 0.85);
+  --text-primary: #D8DEE9;
+  --text-secondary: #A0AEC0;
+  --green: #00CC33;
+  --yellow: #eab308;
+  --red: #D11919;
+  --blue: #00FFCC;
+  --blue-glow: rgba(0, 255, 204, 0.4);
+  --glass-border: rgba(255, 255, 255, 0.1);
+  --font-sans: 'Inter', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  line-height: 1.6;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* Background Gradients */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 50% -20%, rgba(0, 255, 204, 0.08) 0%, transparent 70%),
+    radial-gradient(ellipse at 100% 80%, rgba(0, 204, 51, 0.04) 0%, transparent 50%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.container {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 2rem;
+  position: relative;
+  z-index: 1;
+}
+
+/* ─── Header ─── */
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 2rem 0;
+}
+
+.logo {
+  font-size: 1.4rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  letter-spacing: -0.03em;
+}
+.logo-icon { color: var(--blue); text-shadow: 0 0 10px var(--blue-glow); font-size: 1.6rem; }
+
+/* ─── Hero Section ─── */
+.hero {
+  text-align: center;
+  padding: 2rem 0 4rem;
+}
+
+.hero-badge {
+  display: inline-block;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  color: var(--blue);
+  border: 1px solid rgba(0, 255, 204, 0.3);
+  border-radius: 20px;
+  padding: 0.4rem 1.2rem;
+  margin-bottom: 2rem;
+  text-shadow: 0 0 6px var(--blue-glow);
+}
+
+.hero h1 {
+  font-size: 4.5rem;
+  font-weight: 800;
+  line-height: 1.05;
+  margin-bottom: 1.5rem;
+  letter-spacing: -0.04em;
+  background: linear-gradient(135deg, #ffffff 0%, var(--blue) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.hero-tagline {
+  font-size: 1.2rem;
+  color: var(--text-secondary);
+  max-width: 700px;
+  margin: 0 auto 2.5rem;
+  line-height: 1.7;
+}
+
+.hero-actions {
+  display: flex;
+  gap: 1rem;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+
+/* ─── Buttons ─── */
+.btn {
+  display: inline-block;
+  padding: 0.9rem 2rem;
+  border-radius: 8px;
+  font-size: 1rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: all 0.3s;
+  cursor: pointer;
+}
+.btn-primary {
+  background: rgba(0, 255, 204, 0.1);
+  color: var(--blue);
+  border: 1px solid var(--blue);
+  box-shadow: 0 0 20px rgba(0, 255, 204, 0.1);
+}
+.btn-primary:hover {
+  background: rgba(0, 255, 204, 0.2);
+  box-shadow: 0 0 30px var(--blue-glow);
+  transform: translateY(-2px);
+}
+.btn-ghost {
+  background: transparent;
+  color: var(--text-secondary);
+  border: 1px solid var(--glass-border);
+}
+.btn-ghost:hover {
+  color: var(--text-primary);
+  border-color: rgba(255,255,255,0.3);
+}
+.btn-lg { padding: 1.1rem 3rem; font-size: 1.15rem; }
+
+/* ─── Context Section ─── */
+.context-section {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+  padding: 3rem 0;
+  border-top: 1px solid var(--glass-border);
+}
+
+.context-box {
+  background: var(--bg-card);
+  border: 1px solid var(--glass-border);
+  border-radius: 16px;
+  padding: 2.5rem;
+  backdrop-filter: blur(10px);
+  transition: transform 0.2s;
+}
+.context-box:hover { transform: translateY(-3px); }
+.context-problem { border-left: 3px solid var(--red); }
+.context-solution { border-left: 3px solid var(--blue); box-shadow: 0 0 30px rgba(0, 255, 204, 0.04); }
+
+.context-box h3 { font-size: 1.4rem; margin-bottom: 0.75rem; color: #fff; }
+.context-box p { color: var(--text-secondary); line-height: 1.7; }
+.context-icon { font-size: 2rem; margin-bottom: 1rem; }
+
+/* ─── Section Titles ─── */
+.section-title {
+  font-size: 2rem;
+  font-weight: 800;
+  text-align: center;
+  margin-bottom: 0.75rem;
+  letter-spacing: -0.03em;
+}
+.section-subtitle {
+  text-align: center;
+  color: var(--text-secondary);
+  max-width: 700px;
+  margin: 0 auto 3rem;
+  font-size: 1rem;
+}
+
+/* ─── How It Works (Pipeline) ─── */
+.how-it-works {
+  padding: 4rem 0;
+  border-top: 1px solid var(--glass-border);
+}
+
+.pipeline {
+  display: flex;
+  align-items: flex-start;
+  gap: 0;
+  overflow-x: auto;
+  padding-bottom: 1rem;
+}
+
+.pipeline-step {
+  flex: 1;
+  min-width: 200px;
+  background: var(--bg-card);
+  border: 1px solid var(--glass-border);
+  border-radius: 12px;
+  padding: 1.75rem;
+  transition: transform 0.2s, border-color 0.2s;
+}
+.pipeline-step:hover { transform: translateY(-4px); border-color: rgba(0, 255, 204, 0.3); }
+
+.step-number {
+  font-family: var(--font-mono);
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--blue);
+  text-shadow: 0 0 10px var(--blue-glow);
+  margin-bottom: 0.75rem;
+}
+
+.pipeline-step h4 {
+  font-size: 1.05rem;
+  color: #fff;
+  margin-bottom: 0.5rem;
+}
+
+.pipeline-step p {
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+  line-height: 1.6;
+}
+
+.pipeline-step code {
+  font-family: var(--font-mono);
+  background: rgba(0, 255, 204, 0.1);
+  color: var(--blue);
+  padding: 0.15rem 0.4rem;
+  border-radius: 4px;
+  font-size: 0.82rem;
+}
+
+.pipeline-arrow {
+  display: flex;
+  align-items: center;
+  padding: 0 0.5rem;
+  font-size: 1.5rem;
+  color: var(--blue);
+  text-shadow: 0 0 8px var(--blue-glow);
+  margin-top: 3rem;
+  flex-shrink: 0;
+}
+
+/* Tags */
+.tag {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.15rem 0.5rem;
+  border-radius: 4px;
+  letter-spacing: 0.05em;
+}
+.tag-green { background: rgba(0,204,51,0.15); color: var(--green); }
+.tag-yellow { background: rgba(234,179,8,0.15); color: var(--yellow); }
+.tag-red { background: rgba(209,25,25,0.15); color: var(--red); }
+
+/* ─── Features Section ─── */
+.features {
+  padding: 4rem 0;
+  border-top: 1px solid var(--glass-border);
+}
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+}
+.feature-card {
+  background: rgba(255,255,255,0.02);
+  border: 1px solid var(--glass-border);
+  border-radius: 12px;
+  padding: 1.75rem;
+  transition: transform 0.2s, border-color 0.2s;
+}
+.feature-card:hover { transform: translateY(-4px); border-color: rgba(0, 255, 204, 0.25); }
+.feature-icon { font-size: 1.75rem; margin-bottom: 0.75rem; }
+.feature-title {
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  color: var(--blue);
+  margin-bottom: 0.5rem;
+}
+.feature-card p {
+  color: var(--text-secondary);
+  font-size: 0.88rem;
+  line-height: 1.6;
+}
+
+/* ─── Tech Stack ─── */
+.tech-stack {
+  padding: 3rem 0;
+  border-top: 1px solid var(--glass-border);
+}
+.tech-grid {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 1.5rem;
+}
+.tech-item {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  background: rgba(255,255,255,0.03);
+  border: 1px solid var(--glass-border);
+  padding: 0.5rem 1.25rem;
+  border-radius: 20px;
+  transition: all 0.2s;
+}
+.tech-item:hover { border-color: rgba(0, 255, 204, 0.3); color: var(--blue); }
+
+/* ─── Footer CTA ─── */
+.footer-cta {
+  text-align: center;
+  padding: 4rem 0 6rem;
+}
+
+/* ─── Responsive ─── */
+@media (max-width: 900px) {
+  .context-section { grid-template-columns: 1fr; }
+  .features-grid { grid-template-columns: 1fr; }
+  .pipeline { flex-direction: column; align-items: stretch; }
+  .pipeline-arrow { transform: rotate(90deg); justify-content: center; padding: 0.5rem 0; margin-top: 0; }
+  .hero h1 { font-size: 3rem; }
+}

@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="PriorityGate — Intelligent Load Shedding Dashboard">
+  <title>PriorityGate — Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+  <!-- ═══ Sidebar ══════════════════════════════════════════ -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar__brand">
+      <span class="sidebar__icon">⬢</span>
+      <span class="sidebar__title">PriorityGate</span>
+    </div>
+    <nav class="sidebar__nav">
+      <button class="nav-btn active" data-page="dashboard" id="nav-dashboard">
+        <span class="nav-icon">📊</span>
+        <span>Dashboard</span>
+      </button>
+      <button class="nav-btn" data-page="policy" id="nav-policy">
+        <span class="nav-icon">⚙️</span>
+        <span>Policy Manager</span>
+      </button>
+      <button class="nav-btn" data-page="tiers" id="nav-tiers">
+        <span class="nav-icon">👥</span>
+        <span>User Tiers</span>
+      </button>
+      <button class="nav-btn" data-page="simulator" id="nav-simulator">
+        <span class="nav-icon">🚀</span>
+        <span>Traffic Simulator</span>
+      </button>
+    </nav>
+    <div class="sidebar__footer">
+      <div class="connection-status" id="connection-status">
+        <span class="connection-dot disconnected" id="connection-dot"></span>
+        <span id="connection-label">Connecting...</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ═══ Main Content ═════════════════════════════════════ -->
+  <main class="main-content">
+    <!-- Header -->
+    <header class="topbar">
+      <h1 class="topbar__title" id="page-title">Live Dashboard</h1>
+      <div class="topbar__right">
+        <span class="topbar__uptime" id="uptime">Uptime: —</span>
+        <span class="health-badge" id="health-badge">—</span>
+      </div>
+    </header>
+
+    <!-- ═══ PAGE 1: Live Dashboard ══════════════════════════ -->
+    <section class="page active" id="page-dashboard">
+      <!-- KPI Row -->
+      <div class="kpi-row">
+        <div class="kpi-card" id="kpi-state">
+          <div class="kpi-label">System Health<span class="info-tooltip" data-tooltip="Overall server health based on Event Loop Lag and Error Rates. HEALTHY = normal operation. DEGRADED/CRITICAL = actively shedding low-priority traffic.">?</span></div>
+          <div class="kpi-value-row">
+            <span class="health-dot" id="health-dot"></span>
+            <span class="kpi-value" id="kpi-health-state">HEALTHY</span>
+          </div>
+          <div class="kpi-sub" id="kpi-health-detail">Waiting for data...</div>
+        </div>
+        <div class="kpi-card" id="kpi-latency">
+          <div class="kpi-label">p99 Latency<span class="info-tooltip" data-tooltip="The 99th percentile response time. If this spikes above 100ms, the system is struggling and will trigger DEGRADED state.">?</span></div>
+          <div class="kpi-value kpi-blue" id="kpi-p99">—</div>
+          <div class="kpi-sub" id="kpi-slope">Slope: —</div>
+        </div>
+        <div class="kpi-card" id="kpi-shed">
+          <div class="kpi-label">Shed Rate<span class="info-tooltip" data-tooltip="Percentage of incoming requests currently being dropped (returning HTTP 429) to protect the server from crashing.">?</span></div>
+          <div class="kpi-value" id="kpi-shed-rate">0.0%</div>
+          <div class="kpi-sub" id="kpi-shed-detail">0 shed / 0 total</div>
+        </div>
+        <div class="kpi-card" id="kpi-requests">
+          <div class="kpi-label">Total Requests<span class="info-tooltip" data-tooltip="Total requests processed in this session.">?</span></div>
+          <div class="kpi-value kpi-blue" id="kpi-total">0</div>
+          <div class="kpi-sub" id="kpi-requests-detail">allowed / shed / audited</div>
+        </div>
+      </div>
+
+      <!-- Charts Row -->
+      <div class="charts-row">
+        <div class="card chart-card">
+          <div class="card__header">
+            <span class="card__title">Latency Trend (p99)</span>
+            <span class="card__badge" id="latency-badge">—ms</span>
+          </div>
+          <div class="chart-container">
+            <canvas id="latency-canvas"></canvas>
+          </div>
+        </div>
+        <div class="card chart-card">
+          <div class="card__header">
+            <span class="card__title">Admission Decisions</span>
+            <span class="card__badge" id="admission-badge">—/s</span>
+          </div>
+          <div class="chart-container">
+            <canvas id="admission-canvas"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- Events & Policy Row -->
+      <div class="events-row">
+        <div class="card events-card">
+          <div class="card__header">
+            <span class="card__title">Recent Events</span>
+            <button class="btn btn-sm btn-ghost" id="clear-events-btn">Clear</button>
+          </div>
+          <div class="events-scroll">
+            <table class="events-table">
+              <thead>
+                <tr><th>Time</th><th>Action</th><th>Details</th></tr>
+              </thead>
+              <tbody id="events-tbody">
+                <tr><td colspan="3" class="events-empty">No events yet — start the traffic simulator!</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card quick-info-card">
+          <div class="card__header"><span class="card__title">Active Policy Summary</span></div>
+          <div class="policy-mini-grid" id="policy-mini-grid">
+            <div class="policy-mini-item">
+              <span class="policy-mini-label">Shed Threshold</span>
+              <span class="policy-mini-value" id="mini-threshold">—</span>
+            </div>
+            <div class="policy-mini-item">
+              <span class="policy-mini-label">Retry-After</span>
+              <span class="policy-mini-value" id="mini-retry">—</span>
+            </div>
+            <div class="policy-mini-item">
+              <span class="policy-mini-label">Audit Bandwidth</span>
+              <span class="policy-mini-value" id="mini-audit">—</span>
+            </div>
+            <div class="policy-mini-item">
+              <span class="policy-mini-label">Redis</span>
+              <span class="policy-mini-value" id="mini-redis">—</span>
+            </div>
+            <div class="policy-mini-item">
+              <span class="policy-mini-label">Updates</span>
+              <span class="policy-mini-value" id="mini-updates">0</span>
+            </div>
+            <div class="policy-mini-item">
+              <span class="policy-mini-label">User Tiers</span>
+              <span class="policy-mini-value" id="mini-tiers">—</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ PAGE 2: Policy Manager ══════════════════════════ -->
+    <section class="page" id="page-policy">
+      <div class="form-layout">
+        <div class="card form-card">
+          <div class="card__header">
+            <span class="card__title">Admission Policy Configuration</span>
+          </div>
+          <form id="policy-form" class="policy-form">
+            <div class="form-group">
+              <label for="input-shed-threshold">Shed Threshold</label>
+              <input type="range" id="input-shed-threshold" min="0" max="1" step="0.05" value="0.3">
+              <div class="range-display">
+                <span>Score below <strong id="shed-threshold-display">0.30</strong> → request is shed (HTTP 429)</span>
+              </div>
+              <p class="form-help">Requests with a priority score below this value are shed during DEGRADED/CRITICAL states. Lower = more aggressive shedding.</p>
+            </div>
+
+            <!-- Autopilot Toggle -->
+            <div class="form-group autopilot-group">
+              <label>Autopilot (Self-Healing Thresholds)<span class="info-tooltip" data-tooltip="When the server p99 latency exceeds 100ms, Autopilot takes over and automatically lowers the shed threshold to start shedding low-priority traffic. When the server recovers, it slowly decays the threshold back to baseline.">?</span></label>
+              <div class="autopilot-control">
+                <label class="toggle-switch" for="autopilot-toggle">
+                  <input type="checkbox" id="autopilot-toggle">
+                  <span class="toggle-slider"></span>
+                </label>
+                <span class="autopilot-label" id="autopilot-label">Disabled</span>
+              </div>
+              <div class="autopilot-status" id="autopilot-status" style="display:none;">
+                <div class="autopilot-indicator">
+                  <span class="autopilot-pulse" id="autopilot-pulse"></span>
+                  <span class="autopilot-text">Active Threshold:</span>
+                  <span class="autopilot-value" id="autopilot-value">0.30</span>
+                </div>
+                <div class="autopilot-meta">
+                  <span>Baseline: <strong id="autopilot-baseline">0.30</strong></span>
+                  <span>Adjustments: <strong id="autopilot-adjustments">0</strong></span>
+                  <span>Action: <strong id="autopilot-action">idle</strong></span>
+                </div>
+              </div>
+              <p class="form-help">When enabled, ATS automatically tunes the shedding threshold based on real-time health state. The slider locks and the system self-heals during attacks.</p>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="input-retry-after">Retry-After (seconds)</label>
+                <input type="number" id="input-retry-after" min="1" max="300" value="5" class="form-input">
+                <p class="form-help">Tells shed clients how long to wait before retrying.</p>
+              </div>
+              <div class="form-group">
+                <label for="input-audit-bandwidth">Audit Bandwidth (req/s)</label>
+                <input type="number" id="input-audit-bandwidth" min="1" max="1000" value="10" class="form-input">
+                <p class="form-help">Unauthenticated traffic rate limit per second.</p>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Scoring Weights</label>
+              <p class="form-help">How much each factor contributes to the priority score. Must sum to 1.0.</p>
+              <div class="weights-grid">
+                <div class="weight-item">
+                  <label for="weight-tier">User Tier</label>
+                  <input type="number" id="weight-tier" min="0" max="1" step="0.1" value="0.5" class="form-input">
+                </div>
+                <div class="weight-item">
+                  <label for="weight-criticality">Task Criticality</label>
+                  <input type="number" id="weight-criticality" min="0" max="1" step="0.1" value="0.3" class="form-input">
+                </div>
+                <div class="weight-item">
+                  <label for="weight-cost">Endpoint Cost</label>
+                  <input type="number" id="weight-cost" min="0" max="1" step="0.1" value="0.2" class="form-input">
+                </div>
+                <div class="weight-sum">
+                  Sum: <strong id="weight-sum-display">1.0</strong>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary" id="apply-policy-btn">💾 Apply Policy</button>
+              <button type="button" class="btn btn-danger" id="reset-policy-btn">🔄 Reset to Safe Defaults</button>
+            </div>
+            <div class="form-feedback" id="policy-feedback"></div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ PAGE 3: User Tiers ══════════════════════════════ -->
+    <section class="page" id="page-tiers">
+      <div class="form-layout">
+        <div class="card form-card">
+          <div class="card__header">
+            <span class="card__title">User Tier Management</span>
+            <button class="btn btn-sm btn-primary" id="add-tier-btn">+ Add Tier</button>
+          </div>
+          <p class="form-description">Define priority levels for different user types. Higher priority value (0.0–1.0) = less likely to be shed during traffic overload.</p>
+          <div class="tiers-list" id="tiers-list">
+            <!-- Populated dynamically -->
+          </div>
+          <div class="form-actions" style="margin-top: 1.5rem;">
+            <button class="btn btn-primary" id="save-tiers-btn">💾 Save All Tiers</button>
+          </div>
+          <div class="form-feedback" id="tiers-feedback"></div>
+        </div>
+
+        <div class="card form-card">
+          <div class="card__header"><span class="card__title">How Tiers Work</span></div>
+          <div class="explainer">
+            <div class="explainer-item">
+              <div class="explainer-icon">🟢</div>
+              <div>
+                <strong>HEALTHY state</strong>
+                <p>All tiers pass through freely. No scoring, no shedding. Zero overhead.</p>
+              </div>
+            </div>
+            <div class="explainer-item">
+              <div class="explainer-icon">🟡</div>
+              <div>
+                <strong>DEGRADED state</strong>
+                <p>Priority scoring activates. High-tier users pass through. Low-tier users may be shed.</p>
+              </div>
+            </div>
+            <div class="explainer-item">
+              <div class="explainer-icon">🔴</div>
+              <div>
+                <strong>CRITICAL state</strong>
+                <p>Only the highest-priority requests survive. Low-tier traffic is aggressively shed.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ PAGE 4: Traffic Simulator ═══════════════════════ -->
+    <section class="page" id="page-simulator">
+      <div class="sim-layout">
+        <!-- Left: Controls -->
+        <div class="sim-left">
+          <div class="card form-card">
+            <div class="card__header">
+              <span class="card__title">Scenario Controls</span>
+              <span class="sim-status" id="sim-status">⏸ Stopped</span>
+            </div>
+            <p class="form-description">Select a scenario to generate simulated traffic. Each scenario demonstrates a different ATS capability.</p>
+            <div class="scenario-explainer" id="scenario-explainer"></div>
+
+            <div class="sim-controls">
+              <div class="sim-scenario-list">
+                <button class="sim-btn" id="sim-steady" data-scenario="steady">
+                  <span class="sim-btn-icon">🟢</span>
+                  <div class="sim-btn-text">
+                    <span class="sim-btn-title">Steady State</span>
+                    <span class="sim-btn-desc">20 RPS — normal load, zero overhead proof</span>
+                  </div>
+                </button>
+                <button class="sim-btn" id="sim-spike" data-scenario="spike">
+                  <span class="sim-btn-icon">🟡</span>
+                  <div class="sim-btn-text">
+                    <span class="sim-btn-title">Global Traffic Spike</span>
+                    <span class="sim-btn-desc">120 RPS — DEGRADED state, tier-based shedding</span>
+                  </div>
+                </button>
+                <button class="sim-btn" id="sim-targeted" data-scenario="targeted">
+                  <span class="sim-btn-icon">🔴</span>
+                  <div class="sim-btn-text">
+                    <span class="sim-btn-title">Targeted Endpoint Degradation</span>
+                    <span class="sim-btn-desc">Database bottleneck on /query — cost tracking demo</span>
+                  </div>
+                </button>
+                <button class="sim-btn" id="sim-ddos" data-scenario="ddos">
+                  <span class="sim-btn-icon">🤖</span>
+                  <div class="sim-btn-text">
+                    <span class="sim-btn-title">Unauthenticated Flood (DDoS)</span>
+                    <span class="sim-btn-desc">300 RPS unauthenticated — audit bandwidth demo</span>
+                  </div>
+                </button>
+                <button class="sim-btn" id="sim-cooldown" data-scenario="cooldown">
+                  <span class="sim-btn-icon">💚</span>
+                  <div class="sim-btn-text">
+                    <span class="sim-btn-title">Hysteresis Cooldown</span>
+                    <span class="sim-btn-desc">Traffic drop — safe recovery curve</span>
+                  </div>
+                </button>
+                <button class="sim-btn" id="sim-custom" data-scenario="custom">
+                  <span class="sim-btn-icon">🛠️</span>
+                  <div class="sim-btn-text">
+                    <span class="sim-btn-title">Custom Builder</span>
+                    <span class="sim-btn-desc">Design your own traffic distribution</span>
+                  </div>
+                </button>
+              </div>
+
+              <!-- Custom Builder Panel (hidden by default) -->
+              <div class="custom-builder" id="custom-builder" style="display:none;">
+                <div class="custom-builder-header">
+                  <span class="custom-builder-title">🛠️ Custom Traffic Mix</span>
+                </div>
+                <div class="custom-rules-list" id="custom-rules-list">
+                  <!-- populated dynamically -->
+                </div>
+                <div class="custom-add-row">
+                  <select class="form-input custom-select" id="custom-tier-select">
+                    <option value="premium">👑 Premium</option>
+                    <option value="standard">👤 Standard</option>
+                    <option value="guest">👻 Guest</option>
+                    <option value="unauthenticated">🤖 Unauthenticated</option>
+                  </select>
+                  <select class="form-input custom-select" id="custom-endpoint-select">
+                    <option value="/api/v1/transactions">/api/v1/transactions</option>
+                    <option value="/api/v1/auth">/api/v1/auth</option>
+                    <option value="/api/v1/query">/api/v1/query</option>
+                    <option value="/api/v1/telemetry">/api/v1/telemetry</option>
+                    <option value="/api/v1/background-sync">/api/v1/background-sync</option>
+                  </select>
+                  <input type="number" class="form-input custom-rps-input" id="custom-rps-input" min="1" max="500" value="50" placeholder="RPS">
+                  <button class="btn btn-primary btn-sm" id="custom-add-rule-btn">+ Add</button>
+                </div>
+
+                <!-- Server Load Slider -->
+                <div class="custom-builder-load">
+                  <div style="display:flex; justify-content:space-between; margin-top:16px;">
+                    <label for="custom-latency-slider">Simulate Server Load (CPU Lag):</label>
+                    <strong><span id="custom-latency-display">0</span> ms</strong>
+                  </div>
+                  <input type="range" id="custom-latency-slider" min="0" max="300" step="10" value="0" style="width:100%; margin-top:8px;">
+                  <p class="form-help" style="margin-top:4px; font-size:11px;">Drag right to force the server into DEGRADED or CRITICAL state to watch shedding activate on your custom rules.</p>
+                </div>
+                <button class="btn btn-primary" id="custom-launch-btn" style="margin-top: 1rem; width: 100%;">🚀 Launch Custom Scenario</button>
+              </div>
+
+              <div class="sim-active-controls">
+                <button class="btn btn-danger" id="sim-stop-btn" disabled>⏹ Stop All Traffic</button>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Right: Live Breakdown Table -->
+        <div class="sim-right">
+          <div class="card form-card">
+            <div class="card__header">
+              <span class="card__title">Live Traffic Breakdown</span>
+              <div class="toggle-group" id="breakdown-toggle">
+                <button class="toggle-btn active" data-group="tier">By User Tier</button>
+                <button class="toggle-btn" data-group="endpoint">By Endpoint</button>
+                <button class="toggle-btn" data-group="matrix">Matrix</button>
+              </div>
+            </div>
+            <div class="breakdown-container">
+              <table class="breakdown-table" id="breakdown-table">
+                <thead>
+                  <tr>
+                    <th>Category</th>
+                    <th>Sent</th>
+                    <th>Allowed</th>
+                    <th>Shed</th>
+                    <th>Success %</th>
+                  </tr>
+                </thead>
+                <tbody id="breakdown-tbody">
+                  <tr><td colspan="5" class="events-empty">Start a scenario to see the breakdown</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card form-card sim-summary-card">
+            <div class="card__header"><span class="card__title">Simulation Summary</span></div>
+            <div class="sim-summary">
+              <div class="sim-summary-item">
+                <span class="sim-summary-label">Total Sent</span>
+                <span class="sim-summary-value" id="sim-total-sent">0</span>
+              </div>
+              <div class="sim-summary-item">
+                <span class="sim-summary-label">Total Allowed</span>
+                <span class="sim-summary-value sim-green" id="sim-total-allowed">0</span>
+              </div>
+              <div class="sim-summary-item">
+                <span class="sim-summary-label">Total Shed</span>
+                <span class="sim-summary-value sim-red" id="sim-total-shed">0</span>
+              </div>
+              <div class="sim-summary-item">
+                <span class="sim-summary-label">Overall Success</span>
+                <span class="sim-summary-value" id="sim-total-success">—</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card form-card">
+            <div class="card__header"><span class="card__title">Simulation Log</span></div>
+            <div class="sim-log-container">
+              <pre class="sim-log" id="sim-log">Select a scenario above to begin...
+
+Each scenario sends real HTTP requests to ATS.
+Watch the Live Dashboard and the Breakdown Table
+to see the scoring engine in action.</pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
