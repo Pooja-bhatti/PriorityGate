@@ -132,6 +132,11 @@ const telemetryStreamer = new TelemetryStreamer({
 // Serve the landing page at root
 app.use(express.static(path.join(__dirname, '..', 'public')));
 
+// Explicit root route (fallback for deployed environments)
+app.get('/', (_req, res) => {
+  res.sendFile(path.join(__dirname, '..', 'public', 'index.html'));
+});
+
 // Serve the dashboard as static files at /dashboard
 app.use('/dashboard', express.static(path.join(__dirname, '..', 'dashboard')));
 
